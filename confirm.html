@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支援の確認 - 100面ストラックアウト</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+    <div class="confirm-container">
+        <h1>支援内容の確認</h1>
+        
+        <div class="plan-summary">
+            <h2>選択したプラン: <span id="selected-plan-amount">¥0</span></h2>
+        </div>
+
+        <form id="support-form" class="support-form">
+            <p class="mock-warning">※これはデモサイトです。実際のクレジットカード情報などは入力しないでください。</p>
+            
+            <div class="form-group">
+                <label for="name">お名前（ニックネーム可）</label>
+                <input type="text" id="name" name="name" required placeholder="例：ストラックアウト太郎">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">メールアドレス（ダミーで可）</label>
+                <input type="email" id="email" name="email" required placeholder="dummy@example.com">
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="history.back()">戻る</button>
+                <button type="submit" class="btn btn-primary" id="submit-btn">支援を確定する</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initConfirmPage();
+        });
+    </script>
+</body>
+</html>

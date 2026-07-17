@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ご支援ありがとうございました - 100面ストラックアウト</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+    <div class="thanks-container">
+        <div class="thanks-hero">
+            <h1>ご支援ありがとうございます！</h1>
+            <p>あなたのご支援で、100面ストラックアウトの完成に一歩近づきました。</p>
+        </div>
+
+        <div class="status-card">
+            <h2>現在の達成状況</h2>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p class="current-status">支援総額: <span id="current-amount">¥0</span> / 支援者数: <span id="supporter-count">0</span> 人</p>
+        </div>
+
+        <div class="action-links">
+            <a href="index.html" class="btn">トップページへ戻る</a>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchStatus();
+        });
+    </script>
+</body>
+</html>
