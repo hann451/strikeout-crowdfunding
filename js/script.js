@@ -5,6 +5,7 @@
     const Store = root.StrikeoutStorage;
     const Sound = root.StrikeoutSound;
     const Confetti = root.StrikeoutConfetti;
+    const Receipt = root.StrikeoutReceipt;
 
     const SITE_URL = 'https://hann451.github.io/strikeout-crowdfunding/';
     const VALID_PLANS = [1000, 3000, 10000, 50000];
@@ -874,6 +875,19 @@
             });
         }
 
+        const elReceiptBtn = document.getElementById('open-receipt-btn');
+        if (elReceiptBtn && Receipt) {
+            elReceiptBtn.addEventListener('click', function () {
+                const combinedTotal = simState.totalAmount + userState.userTotal;
+                const stageInfo = Sim.getStageInfo(combinedTotal);
+                Receipt.openReceiptModal({
+                    userState: userState,
+                    combinedTotal: combinedTotal,
+                    stageInfo: stageInfo
+                }, elReceiptBtn);
+            });
+        }
+
         // Initial render
         buildStrikeoutGrid();
         refreshDashboard(false, false, true);
@@ -1150,6 +1164,17 @@
         if (elProgressBar) elProgressBar.style.width = stageInfo.stageProgress.toFixed(2) + '%';
         if (elRank) elRank.textContent = rank.current.icon + ' ' + rank.current.title;
         if (elShareBtn) elShareBtn.href = buildShareUrl(combinedTotal, stageInfo, rank);
+
+        const elReceiptBtn = document.getElementById('open-receipt-btn');
+        if (elReceiptBtn && Receipt) {
+            elReceiptBtn.addEventListener('click', function () {
+                Receipt.openReceiptModal({
+                    userState: userState,
+                    combinedTotal: combinedTotal,
+                    stageInfo: stageInfo
+                }, elReceiptBtn);
+            });
+        }
 
         if (!isCalmMode(userState)) {
             setTimeout(function () {
