@@ -194,6 +194,7 @@
         let feverInterval = null;
         let feverConfettiInterval = null;
         let saveThrottleTimer = null;
+        let throwPressTimer = null;
         let miniSlotBusy = false;
 
         // Track previously unlocked achievement IDs to toast new unlocks
@@ -215,6 +216,13 @@
         const elStrikeoutPercent = document.getElementById('strikeout-percent');
         const elStrikeoutCount = document.getElementById('strikeout-hit-count');
         const elStrikeoutGrid = document.getElementById('strikeout-grid');
+        const elMiniGrids = [
+            document.getElementById('mini-strikeout-grid'),
+            document.getElementById('mini-strikeout-grid-desktop')
+        ].filter(Boolean);
+        const elMiniHitCounts = document.querySelectorAll('[data-mini-hit-count]');
+        let mainPanelCells = [];
+        let miniPanelGridCells = [];
         const elCommentaryBox = document.getElementById('commentary-box');
         const elSupportersList = document.getElementById('supporters-list');
         const elBuzzBanner = document.getElementById('buzz-banner');
@@ -293,17 +301,37 @@
         }
 
         function buildStrikeoutGrid() {
-            if (!elStrikeoutGrid) return;
-            elStrikeoutGrid.textContent = '';
-            const frag = document.createDocumentFragment();
-            for (let i = 1; i <= 100; i++) {
-                const cell = document.createElement('div');
-                cell.className = 'panel';
-                cell.id = 'panel-' + i;
-                cell.textContent = String(i);
-                frag.appendChild(cell);
+            mainPanelCells = [];
+            if (elStrikeoutGrid) {
+                elStrikeoutGrid.textContent = '';
+                const frag = document.createDocumentFragment();
+                for (let i = 1; i <= 100; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'panel';
+                    cell.id = 'panel-' + i;
+                    cell.textContent = String(i);
+                    mainPanelCells.push(cell);
+                    frag.appendChild(cell);
+                }
+                elStrikeoutGrid.appendChild(frag);
             }
-            elStrikeoutGrid.appendChild(frag);
+
+            miniPanelGridCells = [];
+            for (let g = 0; g < elMiniGrids.length; g++) {
+                const gridEl = elMiniGrids[g];
+                gridEl.textContent = '';
+                const frag = document.createDocumentFragment();
+                const cells = [];
+                for (let i = 1; i <= 100; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'mini-panel';
+                    cell.setAttribute('data-panel', String(i));
+                    cells.push(cell);
+                    frag.appendChild(cell);
+                }
+                gridEl.appendChild(frag);
+                miniPanelGridCells.push(cells);
+            }
         }
 
         function applyStageTheme(stageInfo) {
@@ -340,7 +368,7 @@
         }
 
         function syncPanels(stageInfo, animateNew, isUserAction, instant) {
-            if (!elStrikeoutGrid) return;
+            if (!elStrikeoutGrid && miniPanelGridCells.length === 0) return;
             const stageChanged = currentStage !== stageInfo.stage;
             const previousStage = currentStage;
 
@@ -361,12 +389,17 @@
                     myHitSet = new Set(userState.myHitPanels || []);
                 }
 
-                // Reset all 100 panels for the new stage color
-                const panels = elStrikeoutGrid.children;
-                for (let i = 0; i < panels.length; i++) {
-                    panels[i].classList.remove('hit', 'just-hit', 'my-hit');
-                    panels[i].removeAttribute('aria-label');
-                    panels[i].removeAttribute('title');
+                // Reset all 100 panels (main + mini grids) for the new stage color
+                for (let i = 0; i < mainPanelCells.length; i++) {
+                    mainPanelCells[i].classList.remove('hit', 'just-hit', 'my-hit');
+                    mainPanelCells[i].removeAttribute('aria-label');
+                    mainPanelCells[i].removeAttribute('title');
+                }
+                for (let g = 0; g < miniPanelGridCells.length; g++) {
+                    const cells = miniPanelGridCells[g];
+                    for (let i = 0; i < cells.length; i++) {
+                        cells[i].classList.remove('hit', 'just-hit', 'my-hit');
+                    }
                 }
 
                 if (previousStage > 0) {
@@ -376,11 +409,13 @@
 
             const targetHits = stageInfo.hitCount;
             const calm = isCalmMode(userState);
+            const shouldPop = Boolean(animateNew && !calm && !stageChanged && !instant);
             let newlyHit = 0;
             const newlyUserHits = [];
 
             for (let i = 0; i < targetHits; i++) {
                 const panelNum = stagePanelOrder[i];
+                const idx = panelNum - 1;
                 const isNewPanel = !punchedSet.has(panelNum);
                 if (isNewPanel) {
                     punchedSet.add(panelNum);
@@ -390,21 +425,42 @@
                     }
                 }
 
-                const cell = document.getElementById('panel-' + panelNum);
+                const isMyHit = myHitSet.has(panelNum);
+                const cell = mainPanelCells[idx];
                 if (cell) {
                     if (isNewPanel) {
                         cell.classList.add('hit');
-                        if (animateNew && !calm && !stageChanged && !instant) {
-                            cell.classList.remove('just-hit');
-                            void cell.offsetWidth;
+                        if (shouldPop) {
+                            if (cell.classList.contains('just-hit')) {
+                                cell.classList.remove('just-hit');
+                                void cell.offsetWidth;
+                            }
                             cell.classList.add('just-hit');
                             newlyHit++;
                         }
                     }
-                    if (myHitSet.has(panelNum) && !cell.classList.contains('my-hit')) {
+                    if (isMyHit && !cell.classList.contains('my-hit')) {
                         cell.classList.add('my-hit');
                         cell.setAttribute('aria-label', panelNum + '番 MY HIT');
                         cell.title = panelNum + '番 (MY HIT)';
+                    }
+                }
+
+                for (let g = 0; g < miniPanelGridCells.length; g++) {
+                    const miniCell = miniPanelGridCells[g][idx];
+                    if (!miniCell) continue;
+                    if (isNewPanel) {
+                        miniCell.classList.add('hit');
+                        if (shouldPop) {
+                            if (miniCell.classList.contains('just-hit')) {
+                                miniCell.classList.remove('just-hit');
+                                void miniCell.offsetWidth;
+                            }
+                            miniCell.classList.add('just-hit');
+                        }
+                    }
+                    if (isMyHit && !miniCell.classList.contains('my-hit')) {
+                        miniCell.classList.add('my-hit');
                     }
                 }
             }
@@ -417,8 +473,12 @@
             if (newlyHit > 0 && animateNew && !instant) {
                 Sound.playPanelHit();
             }
-            if (elStrikeoutCount) elStrikeoutCount.textContent = String(targetHits);
-            if (elStrikeoutPercent) elStrikeoutPercent.textContent = String(targetHits);
+            const hitText = String(targetHits);
+            if (elStrikeoutCount) elStrikeoutCount.textContent = hitText;
+            if (elStrikeoutPercent) elStrikeoutPercent.textContent = hitText;
+            for (let i = 0; i < elMiniHitCounts.length; i++) {
+                elMiniHitCounts[i].textContent = hitText;
+            }
         }
 
         function animateAmountTo(nextTotal, instant) {
@@ -708,9 +768,9 @@
             }
         }
 
-        // ¥100 Throw button click / keyboard handler
+        // ¥100 Throw button pointerdown / keyboard handler (zero double-counting)
         if (elThrowBtn) {
-            elThrowBtn.addEventListener('click', function (e) {
+            function performThrow(clientX, clientY) {
                 combo += 1;
                 if (combo > userState.maxCombo) {
                     userState.maxCombo = combo;
@@ -735,16 +795,20 @@
 
                 // Coordinates for floating +¥ text (supports keyboard activation too)
                 const rect = elThrowBtn.getBoundingClientRect();
-                const cx = (e && e.clientX > 0) ? e.clientX : (rect.left + rect.width / 2);
-                const cy = (e && e.clientY > 0) ? e.clientY : (rect.top + rect.height * 0.35);
+                const cx = (clientX > 0) ? clientX : (rect.left + rect.width / 2);
+                const cy = (clientY > 0) ? clientY : (rect.top + rect.height * 0.35);
                 const popText = '+' + Sim.formatYen(gain) + (totalMult > 1 ? ' x' + totalMult : '');
                 spawnFloatText(popText, cx, cy, activeFever, totalMult >= 5);
 
-                // Tactile bounce
+                // Tactile flash (no positional transform so tap target never moves)
                 if (!isCalmMode(userState)) {
                     elThrowBtn.classList.remove('is-pressed');
                     void elThrowBtn.offsetWidth;
                     elThrowBtn.classList.add('is-pressed');
+                    clearTimeout(throwPressTimer);
+                    throwPressTimer = setTimeout(function () {
+                        elThrowBtn.classList.remove('is-pressed');
+                    }, 90);
                 }
 
                 // Combo milestone celebrations
@@ -759,7 +823,53 @@
                 addFeverCharge(4.2);
                 updateThrowButtonLabel();
                 refreshDashboard(true, true, false);
-            });
+            }
+
+            const supportsPointer = typeof root.PointerEvent !== 'undefined';
+            if (supportsPointer) {
+                let ignoreNextClick = false;
+                let ignoreClickTimer = null;
+
+                function scheduleIgnoreClickReset() {
+                    if (!ignoreNextClick) return;
+                    clearTimeout(ignoreClickTimer);
+                    ignoreClickTimer = setTimeout(function () {
+                        ignoreNextClick = false;
+                        ignoreClickTimer = null;
+                    }, 400);
+                }
+
+                elThrowBtn.addEventListener('pointerdown', function (e) {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    ignoreNextClick = true;
+                    clearTimeout(ignoreClickTimer);
+                    performThrow(e.clientX, e.clientY);
+                });
+
+                root.addEventListener('pointerup', scheduleIgnoreClickReset, { passive: true });
+                root.addEventListener('pointercancel', scheduleIgnoreClickReset, { passive: true });
+
+                elThrowBtn.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        ignoreNextClick = false;
+                        clearTimeout(ignoreClickTimer);
+                    }
+                });
+
+                elThrowBtn.addEventListener('click', function (e) {
+                    if (ignoreNextClick) {
+                        ignoreNextClick = false;
+                        clearTimeout(ignoreClickTimer);
+                        return;
+                    }
+                    if (e.detail > 0) return;
+                    performThrow(e.clientX, e.clientY);
+                });
+            } else {
+                elThrowBtn.addEventListener('click', function (e) {
+                    performThrow(e.clientX, e.clientY);
+                });
+            }
         }
 
         // Mini Slot Machine on Top Page
@@ -855,15 +965,9 @@
                 }
                 userState = Store.resetState();
                 unlockedIds.clear();
+                currentStage = 0;
+                punchedSet = new Set();
                 myHitSet.clear();
-                if (elStrikeoutGrid) {
-                    const panels = elStrikeoutGrid.children;
-                    for (let i = 0; i < panels.length; i++) {
-                        panels[i].classList.remove('my-hit');
-                        panels[i].removeAttribute('aria-label');
-                        panels[i].removeAttribute('title');
-                    }
-                }
                 combo = 0;
                 feverCharge = 0;
                 feverEndMs = 0;
@@ -886,6 +990,25 @@
                     stageInfo: stageInfo
                 }, elReceiptBtn);
             });
+        }
+
+        // Sync fixed event banner stack top offset with sticky notice banner height
+        function syncNoticeBannerHeight() {
+            const noticeEl = document.querySelector('.notice-banner');
+            if (!noticeEl) return;
+            const h = Math.ceil(noticeEl.getBoundingClientRect().height);
+            if (h > 0) {
+                document.documentElement.style.setProperty('--notice-banner-height', h + 'px');
+            }
+        }
+        syncNoticeBannerHeight();
+        root.addEventListener('resize', syncNoticeBannerHeight, { passive: true });
+        if (typeof root.ResizeObserver === 'function') {
+            const noticeEl = document.querySelector('.notice-banner');
+            if (noticeEl) {
+                const noticeObserver = new root.ResizeObserver(syncNoticeBannerHeight);
+                noticeObserver.observe(noticeEl);
+            }
         }
 
         // Initial render

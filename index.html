@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
     <meta name="description" content="※ネタサイト・実際のお金は一切動きません！誰も見たことがない超巨大100面ストラックアウトを実現するテイの疑似クラウドファンディング。連打・フィーバー・倍率スロット・架空領収書シェアで遊べます。">
     <meta property="og:title" content="100面ストラックアウトを作りたい！ | 疑似クラウドファンディング（ネタ）">
@@ -28,6 +28,17 @@
         </div>
     </div>
 
+    <!-- Event Alert Banners (fixed overlay below notice banner, out of document flow) -->
+    <div class="event-banner-stack">
+        <div id="buzz-banner" class="event-banner event-banner-buzz" role="status" aria-live="polite" hidden>
+            🚀 SNSでバズ発生中！架空NPCの支援ラッシュが止まらない！！
+        </div>
+        <div id="fever-banner" class="event-banner event-banner-fever" role="status" aria-live="polite" hidden>
+            🔥 FEVER TIME 発動中！！ 投球倍率 5倍・画面発光モード！！
+        </div>
+        <div id="stage-clear-banner" class="event-banner event-banner-stage" role="status" aria-live="polite" hidden></div>
+    </div>
+
     <!-- Hero & Utility Bar -->
     <header class="hero">
         <div class="container hero-inner">
@@ -50,15 +61,6 @@
     </header>
 
     <main class="container main-content">
-        <!-- Event Alert Banners -->
-        <div id="buzz-banner" class="event-banner event-banner-buzz" role="status" aria-live="polite" hidden>
-            🚀 SNSでバズ発生中！架空NPCの支援ラッシュが止まらない！！
-        </div>
-        <div id="fever-banner" class="event-banner event-banner-fever" role="status" aria-live="polite" hidden>
-            🔥 FEVER TIME 発動中！！ 投球倍率 5倍・画面発光モード！！
-        </div>
-        <div id="stage-clear-banner" class="event-banner event-banner-stage" role="status" aria-live="polite" hidden></div>
-
         <!-- Top Scoreboard + Interactive Throw Deck -->
         <section class="dashboard-grid" aria-label="支援状況と連打アクション">
             <!-- Scoreboard Card -->
@@ -82,6 +84,14 @@
                     <div id="progress-bar" class="progress-fill" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"></div>
                 </div>
 
+                <div class="mini-grid-scoreboard" aria-label="100面パネル進捗ミニ表示">
+                    <div class="mini-grid-scoreboard-head">
+                        <span class="mini-grid-label">🎯 100面ミニボード</span>
+                        <span class="mini-grid-count"><strong data-mini-hit-count>0</strong>/100面</span>
+                    </div>
+                    <div id="mini-strikeout-grid-desktop" class="mini-strikeout-grid" aria-hidden="true"></div>
+                </div>
+
                 <div class="scoreboard-footer">
                     <div class="scoreboard-stat">
                         <span class="stat-label">ステージ進捗</span>
@@ -100,6 +110,11 @@
             <!-- Action Deck: ¥100 Throw + Fever + Mini Slot -->
             <div class="card action-deck">
                 <div class="throw-area">
+                    <div class="mini-grid-bar" aria-label="100面パネル進捗ミニ表示">
+                        <div id="mini-strikeout-grid" class="mini-strikeout-grid" aria-hidden="true"></div>
+                        <span class="mini-grid-count"><strong data-mini-hit-count>0</strong>/100面</span>
+                    </div>
+
                     <div class="combo-row">
                         <div class="combo-chip">
                             <span class="combo-label">COMBO</span>
@@ -260,7 +275,7 @@
     <footer class="site-footer">
         <div class="container footer-inner">
             <p>※本サイトはジョーク・エンタメ用の疑似クラウドファンディングサイトです。実際の決済・課金・個人情報の送信は一切行われません。</p>
-            <p class="footer-meta">100面ストラックアウト 疑似クラウドファンディング <span class="version-badge">v2.1.0</span></p>
+            <p class="footer-meta">100面ストラックアウト 疑似クラウドファンディング <span class="version-badge">v2.1.2</span></p>
         </div>
     </footer>
 
