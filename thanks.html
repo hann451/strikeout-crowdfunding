@@ -3,34 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ご支援ありがとうございました - 100面ストラックアウト</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+    <title>ご支援ありがとうございました！（架空） - 100面ストラックアウト</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-light">
-    <div class="thanks-container">
-        <div class="thanks-hero">
-            <h1>ご支援ありがとうございます！</h1>
-            <p>あなたのご支援で、100面ストラックアウトの完成に一歩近づきました。</p>
-        </div>
-
-        <div class="status-card">
-            <h2>現在の達成状況</h2>
-            <div class="progress-bar-container">
-                <div class="progress-bar" id="progress-bar"></div>
-            </div>
-            <p class="current-status">支援総額: <span id="current-amount">¥0</span> / 支援者数: <span id="supporter-count">0</span> 人</p>
-        </div>
-
-        <div class="action-links">
-            <a href="index.html" class="btn">トップページへ戻る</a>
+<body data-page="thanks">
+    <!-- Top Prominent Joke-Site Notice -->
+    <div class="notice-banner" role="note">
+        <div class="notice-inner">
+            <span class="notice-icon" aria-hidden="true">⚠️</span>
+            <p><strong>ネタサイト注意：</strong>実際のお金は一切動きません。あなたの支援はブラウザ内（localStorage）に記録された架空データです。</p>
         </div>
     </div>
 
+    <header class="sub-header">
+        <div class="container sub-header-inner">
+            <a href="index.html" class="back-link">← トップへ戻る</a>
+            <button type="button" id="sound-toggle" class="btn-utility" aria-pressed="false">🔇 効果音: OFF</button>
+        </div>
+    </header>
+
+    <main class="container sub-main">
+        <section class="card thanks-card">
+            <div class="thanks-hero">
+                <div class="thanks-emoji" aria-hidden="true">🎉⚾🔥</div>
+                <h1>ナイスピッチ！ご支援（架空）ありがとうございます！</h1>
+                <p class="thanks-lead"><strong id="thanks-name">サポーター</strong> さんの渾身の投球が100面ボードに炸裂しました！</p>
+            </div>
+
+            <div class="thanks-receipt">
+                <div id="thanks-mult" class="thanks-mult">🎰 スロット倍率ヒット！</div>
+                <div id="thanks-amount" class="thanks-amount">¥1,000</div>
+                <div class="thanks-rank-row">現在のあなたの称号：<strong id="thanks-rank">🧢 見習いボールボーイ</strong></div>
+            </div>
+
+            <div class="thanks-status">
+                <div class="stage-header">
+                    <span id="thanks-stage-badge" class="stage-badge">STAGE 1</span>
+                    <span>目標: <strong id="target-amount">¥500,000</strong></span>
+                </div>
+                <div class="progress-track">
+                    <div id="progress-bar" class="progress-fill"></div>
+                </div>
+                <p class="thanks-totals">
+                    現在の仮想総額: <strong id="current-amount">¥0</strong> ／ 仮想支援者数: <strong id="supporter-count">0</strong> 人
+                </p>
+            </div>
+
+            <div class="thanks-actions">
+                <a id="x-share-btn" class="btn btn-share" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer">
+                    𝕏 結果をシェアする
+                </a>
+                <a href="index.html" class="btn btn-primary btn-lg">⚾ トップに戻ってさらに連打する！</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>※本サイトはジョーク・エンタメ用の疑似クラウドファンディングサイトです。実際の決済・課金は一切行われません。</p>
+            <p class="footer-meta">100面ストラックアウト 疑似クラウドファンディング <span class="version-badge">v2.0.0</span></p>
+        </div>
+    </footer>
+
+    <div id="toasts" aria-live="polite"></div>
+
+    <script src="js/sim.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/confetti.js"></script>
     <script src="js/script.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            fetchStatus();
-        });
-    </script>
 </body>
 </html>

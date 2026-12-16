@@ -3,42 +3,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>支援の確認 - 100面ストラックアウト</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+    <title>支援内容の確認（ネタ） - 100面ストラックアウト</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-light">
-    <div class="confirm-container">
-        <h1>支援内容の確認</h1>
-        
-        <div class="plan-summary">
-            <h2>選択したプラン: <span id="selected-plan-amount">¥0</span></h2>
+<body data-page="confirm">
+    <!-- Top Prominent Joke-Site Notice -->
+    <div class="notice-banner" role="note">
+        <div class="notice-inner">
+            <span class="notice-icon" aria-hidden="true">⚠️</span>
+            <p><strong>ネタサイト注意：</strong>実際のお金は一切動きません。支援者・総額は架空のシミュレーションです。メールアドレスやカード番号の入力も不要です。</p>
         </div>
-
-        <form id="support-form" class="support-form">
-            <p class="mock-warning">※これはデモサイトです。実際のクレジットカード情報などは入力しないでください。</p>
-            
-            <div class="form-group">
-                <label for="name">お名前（ニックネーム可）</label>
-                <input type="text" id="name" name="name" required placeholder="例：ストラックアウト太郎">
-            </div>
-            
-            <div class="form-group">
-                <label for="email">メールアドレス（ダミーで可）</label>
-                <input type="email" id="email" name="email" required placeholder="dummy@example.com">
-            </div>
-
-            <div class="form-actions">
-                <button type="button" class="btn btn-secondary" onclick="history.back()">戻る</button>
-                <button type="submit" class="btn btn-primary" id="submit-btn">支援を確定する</button>
-            </div>
-        </form>
     </div>
 
+    <header class="sub-header">
+        <div class="container sub-header-inner">
+            <a href="index.html" class="back-link">← トップへ戻る</a>
+            <button type="button" id="sound-toggle" class="btn-utility" aria-pressed="false">🔇 効果音: OFF</button>
+        </div>
+    </header>
+
+    <main class="container sub-main">
+        <section class="card confirm-card">
+            <h1>⚾ 架空支援の確認</h1>
+            <p class="section-sub">お名前（ニックネーム）を入れるだけ！確定ボタンを押すと倍率スロットが回ります。</p>
+
+            <div class="plan-switcher" role="group" aria-label="プラン変更">
+                <button type="button" class="plan-pill" data-plan="1000" aria-pressed="false">¥1,000</button>
+                <button type="button" class="plan-pill" data-plan="3000" aria-pressed="false">¥3,000</button>
+                <button type="button" class="plan-pill" data-plan="10000" aria-pressed="false">¥10,000</button>
+                <button type="button" class="plan-pill" data-plan="50000" aria-pressed="false">¥50,000</button>
+            </div>
+
+            <div class="plan-summary">
+                <div class="plan-summary-label">選択中の架空プラン</div>
+                <div id="selected-plan-amount" class="plan-summary-amount">¥1,000</div>
+                <p id="selected-plan-desc" class="plan-summary-desc"></p>
+            </div>
+
+            <form id="support-form" class="support-form">
+                <div class="form-group">
+                    <label for="name">お名前（ニックネーム・24文字まで）</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        maxlength="24"
+                        required
+                        autocomplete="nickname"
+                        placeholder="例：ストラック太郎"
+                    >
+                    <p class="form-hint">※ブラウザ内の localStorage のみに保存され、外部サーバーへは一切送信されません。</p>
+                </div>
+
+                <!-- Multiplier Slot Machine -->
+                <div id="confirm-slot-box" class="confirm-slot-box">
+                    <div class="confirm-slot-title">🎰 確定時・支援倍率スロット（x1 〜 👑x50！）</div>
+                    <div class="slot-reels slot-reels-lg" aria-hidden="true">
+                        <span id="confirm-reel-1" class="reel">x?</span>
+                        <span id="confirm-reel-2" class="reel">x?</span>
+                        <span id="confirm-reel-3" class="reel">x?</span>
+                    </div>
+                    <p id="confirm-slot-result" class="confirm-slot-result" aria-live="polite">ボタンを押すと倍率抽選がスタート！</p>
+                </div>
+
+                <div class="inline-notice">
+                    ⚠️ これはジョークサイトです。実際の請求・決済・メール送信は一切行われません。
+                </div>
+
+                <div class="form-actions">
+                    <a href="index.html" class="btn btn-secondary">戻る</a>
+                    <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">🎰 スロットを回して支援確定（仮）</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>※本サイトはジョーク・エンタメ用の疑似クラウドファンディングサイトです。実際の決済・課金は一切行われません。</p>
+            <p class="footer-meta">100面ストラックアウト 疑似クラウドファンディング <span class="version-badge">v2.0.0</span></p>
+        </div>
+    </footer>
+
+    <div id="toasts" aria-live="polite"></div>
+
+    <script src="js/sim.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/confetti.js"></script>
     <script src="js/script.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            initConfirmPage();
-        });
-    </script>
 </body>
 </html>
